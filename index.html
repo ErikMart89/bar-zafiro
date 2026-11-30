@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Bar Zafiro</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Bar Zafiro","short_name":"Bar Zafiro","display":"standalone","background_color":"#121212","theme_color":"#121212"}'>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <h2>Bar Zafiro</h2>
+
+    <!-- PRIMERA HOJA: MENU PRINCIPAL -->
+    <div id="vista-menu" class="vista activa">
+      <div class="menu-principal">
+        <button type="button" class="btn-menu" onclick="irA('vista-anadir')">
+          <span>1. Meter importe</span>
+          <span>→</span>
+        </button>
+        <button type="button" class="btn-menu" onclick="irA('vista-borrar')">
+          <span>2. Borrar importe</span>
+          <span>→</span>
+        </button>
+        <button type="button" class="btn-menu" onclick="irA('vista-visualizar')">
+          <span>3. Visualizar importes mensuales</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- OPCION 1: ANADIR IMPORTE -->
+    <div id="vista-anadir" class="vista">
+      <button type="button" class="btn-volver" onclick="irA('vista-menu')">← Volver</button>
+
+      <div class="selector">
+        <button type="button" id="btnBeneficio" class="btn-tipo activo-beneficio" onclick="elegirTipo('beneficio')">+ Beneficio</button>
+        <button type="button" id="btnGasto" class="btn-tipo" onclick="elegirTipo('gasto')">- Gasto</button>
+      </div>
+
+      <form onsubmit="enviar(event)">
+        <label>Total (€)</label>
+        <input type="number" id="total" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00" required>
+
+        <label>Descripcion</label>
+        <input type="text" id="descripcion" placeholder="Ej: Caja turno noche / Hielo" required>
+
+        <label>Fecha</label>
+        <input type="date" id="fecha" required>
+
+        <button type="submit" id="btnSubmit" class="btn-guardar">Guardar Beneficio</button>
+      </form>
+      <div id="estado"></div>
+    </div>
+
+    <!-- OPCION 2: BORRAR IMPORTE -->
+    <div id="vista-borrar" class="vista">
+      <button type="button" class="btn-volver" onclick="irA('vista-menu')">← Volver</button>
+      <div class="pendiente-box">
+        <div class="pendiente-texto">FALTA POR IMPLEMENTAR</div>
+      </div>
+    </div>
+
+    <!-- OPCION 3: VISUALIZAR IMPORTE -->
+    <div id="vista-visualizar" class="vista">
+      <button type="button" class="btn-volver" onclick="irA('vista-menu')">← Volver</button>
+      <div class="pendiente-box">
+        <div class="pendiente-texto">FALTA POR IMPLEMENTAR</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxze3ovkALPst9HT67IVohoIibCbQJ3vMqxn4Ep-7xdSzdN6D363fl__iSSD1Pk-k5Rog/exec";
+    let tipoActual = 'beneficio';
+    document.getElementById('fecha').valueAsDate = new Date();
+
+    function irA(idVista) {
+      document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+      document.getElementById(idVista).classList.add('activa');
+      document.getElementById('estado').textContent = '';
+    }
+
+    function elegirTipo(tipo) {
+      tipoActual = tipo;
+      document.getElementById('btnBeneficio').className = 'btn-tipo' + (tipo === 'beneficio' ? ' activo-beneficio' : '');
+      document.getElementById('btnGasto').className = 'btn-tipo' + (tipo === 'gasto' ? ' activo-gasto' : '');
+      const btn = document.getElementById('btnSubmit');
+      btn.textContent = tipo === 'beneficio' ? 'Guardar Beneficio' : 'Guardar Gasto';
+      btn.style.background = tipo === 'beneficio' ? '#27ae60' : '#c0392b';
+    }
+
+    async function enviar(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmit');
+      const estado = document.getElementById('estado');
+      btn.disabled = true;
+      estado.textContent = 'Guardando...';
+      estado.style.color = '#f1c40f';
+
+      const payload = {
+        tipo: tipoActual,
+        total: document.getElementById('total').value,
+        descripcion: document.getElementById('descripcion').value,
+        fecha: document.getElementById('fecha').value
+      };
+
+      try {
+        const resp = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const res = await resp.json();
+
+        if (res.ok) {
+          estado.textContent = 'Guardado con ID: ' + res.id;
+          estado.style.color = '#2ecc71';
+          document.getElementById('total').value = '';
+          document.getElementById('descripcion').value = '';
+        } else {
+          estado.textContent = 'Error: ' + res.error;
+          estado.style.color = '#e74c3c';
+        }
+      } catch (err) {
+        estado.textContent = 'Error de conexion';
+        estado.style.color = '#e74c3c';
+      }
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>
