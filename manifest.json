@@ -2,15 +2,22 @@
   "name": "Bar Zafiro",
   "short_name": "Bar Zafiro",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#121212",
   "theme_color": "#121212",
   "icons": [
     {
-      "src": "./Iconos/icono-512.png",
+      "src": "./Iconos/IconoApp.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./Iconos/IconoApp.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
