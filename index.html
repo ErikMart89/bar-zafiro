@@ -66,9 +66,75 @@
       </div>
     </div>
 
-    <!-- OPCION 3: VISUALIZAR IMPORTE -->
+    <!-- OPCION 3: VISUALIZAR IMPORTES MENSUALES -->
     <div id="vista-visualizar" class="vista">
       <button type="button" class="btn-volver" onclick="irA('vista-menu')">← Volver</button>
+      <div class="menu-principal">
+        <button type="button" class="btn-menu" onclick="irA('vista-tablas')">
+          <span>Visualizar tablas</span>
+          <span>→</span>
+        </button>
+        <button type="button" class="btn-menu" onclick="irA('vista-graficas')">
+          <span>Visualizar gráficas</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SUBVISTA 3A: VISUALIZAR TABLAS -->
+    <div id="vista-tablas" class="vista">
+      <button type="button" class="btn-volver" onclick="irA('vista-visualizar')">← Volver</button>
+
+      <div class="filtros-tabla">
+        <div class="filtro-campo">
+          <label for="selectMes">Mes</label>
+          <select id="selectMes" onchange="cargarTablaMensual()">
+            <option value="Enero">Enero</option>
+            <option value="Febrero">Febrero</option>
+            <option value="Marzo">Marzo</option>
+            <option value="Abril">Abril</option>
+            <option value="Mayo">Mayo</option>
+            <option value="Junio">Junio</option>
+            <option value="Julio">Julio</option>
+            <option value="Agosto">Agosto</option>
+            <option value="Septiembre">Septiembre</option>
+            <option value="Octubre">Octubre</option>
+            <option value="Noviembre" selected>Noviembre</option>
+            <option value="Diciembre">Diciembre</option>
+          </select>
+        </div>
+
+        <div class="filtro-campo">
+          <label for="selectTipoTabla">Tabla</label>
+          <select id="selectTipoTabla" onchange="cargarTablaMensual()">
+            <option value="beneficio" selected>Ganancias</option>
+            <option value="gasto">Gastos</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="estadoTabla" class="estado-tabla"></div>
+
+      <div class="tabla-wrapper">
+        <table class="tabla-datos">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Total</th>
+              <th>Descripción</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTabla"></tbody>
+        </table>
+      </div>
+
+      <div id="resumenTabla" class="resumen-tabla"></div>
+    </div>
+
+    <!-- SUBVISTA 3B: VISUALIZAR GRAFICAS -->
+    <div id="vista-graficas" class="vista">
+      <button type="button" class="btn-volver" onclick="irA('vista-visualizar')">← Volver</button>
       <div class="pendiente-box">
         <div class="pendiente-texto">FALTA POR IMPLEMENTAR</div>
       </div>
@@ -84,6 +150,10 @@
       document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
       document.getElementById(idVista).classList.add('activa');
       document.getElementById('estado').textContent = '';
+
+      if (idVista === 'vista-tablas') {
+        cargarTablaMensual();
+      }
     }
 
     function elegirTipo(tipo) {
@@ -133,9 +203,76 @@
       }
       btn.disabled = false;
     }
-  if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js');
-  }
+
+    async function cargarTablaMensual() {
+      const mes = document.getElementById('selectMes').value;
+      const tipo = document.getElementById('selectTipoTabla').value;
+      const estadoTabla = document.getElementById('estadoTabla');
+      const cuerpoTabla = document.getElementById('cuerpoTabla');
+      const resumenTabla = document.getElementById('resumenTabla');
+
+      estadoTabla.textContent = 'Cargando registros...';
+      estadoTabla.style.color = '#f1c40f';
+      cuerpoTabla.innerHTML = '';
+      resumenTabla.textContent = '';
+
+      try {
+        const url = `${SCRIPT_URL}?tipo=${encodeURIComponent(tipo)}&mes=${encodeURIComponent(mes)}`;
+        const resp = await fetch(url);
+        const res = await resp.json();
+
+        if (!res.ok) {
+          estadoTabla.textContent = 'Error: ' + (res.error || 'No se pudo cargar');
+          estadoTabla.style.color = '#e74c3c';
+          return;
+        }
+
+        const filas = Array.isArray(res.filas) ? res.filas : [];
+        if (filas.length === 0) {
+          estadoTabla.textContent = `No hay registros en ${mes}.`;
+          estadoTabla.style.color = '#bbb';
+          return;
+        }
+
+        estadoTabla.textContent = '';
+        let sumaTotal = 0;
+
+        filas.forEach(item => {
+          const numTotal = Number(item.total) || 0;
+          sumaTotal += numTotal;
+
+          const tr = document.createElement('tr');
+
+          const tdId = document.createElement('td');
+          tdId.textContent = item.id;
+
+          const tdTotal = document.createElement('td');
+          tdTotal.textContent = numTotal.toFixed(2).replace('.', ',') + ' €';
+
+          const tdDesc = document.createElement('td');
+          tdDesc.textContent = item.descripcion;
+
+          const tdFecha = document.createElement('td');
+          tdFecha.textContent = item.fecha;
+
+          tr.appendChild(tdId);
+          tr.appendChild(tdTotal);
+          tr.appendChild(tdDesc);
+          tr.appendChild(tdFecha);
+          cuerpoTabla.appendChild(tr);
+        });
+
+        const etiquetaTipo = tipo === 'beneficio' ? 'Ganancias' : 'Gastos';
+        resumenTabla.textContent = `Total ${etiquetaTipo} (${mes}): ${sumaTotal.toFixed(2).replace('.', ',')} €`;
+      } catch (err) {
+        estadoTabla.textContent = 'Error de conexion al cargar la tabla';
+        estadoTabla.style.color = '#e74c3c';
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
   </script>
 </body>
 </html>
