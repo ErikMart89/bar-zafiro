@@ -41,6 +41,100 @@ input { width: 100%; padding: 14px; margin-bottom: 18px; border-radius: 10px; bo
 }
 .pendiente-texto { font-size: 1.8rem; font-weight: 800; color: #f1c40f; letter-spacing: 1px; }
 
+/* Vista 2A: Borrar Importe */
+.aviso-borrar {
+  background: rgba(243, 156, 18, 0.14);
+  border: 1px solid #f39c12;
+  color: #f39c12;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 14px;
+  line-height: 1.35;
+}
+
+.aviso-borrar .palabra-ganancia {
+  color: #2ecc71;
+}
+
+.aviso-borrar .palabra-gasto {
+  color: #e74c3c;
+}
+
+.borrar-mes-campo {
+  margin-bottom: 14px;
+}
+
+.borrar-mes-campo select {
+  width: 100%;
+  padding: 12px 10px;
+  border-radius: 10px;
+  border: 1px solid #333;
+  background: #1e1e1e;
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+.lista-borrar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fila-borrar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #181818;
+  border: 1px solid #2c2c2c;
+}
+
+.fila-borrar-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.id-borrar {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #ffffff;
+}
+
+.detalle-borrar {
+  font-size: 0.82rem;
+  color: #bbbbbb;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-eliminar-fila {
+  background: #c0392b;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-eliminar-fila:active {
+  background: #a93226;
+}
+
+.btn-eliminar-fila:disabled {
+  opacity: 0.5;
+}
+
 /* Vista 3A: Visualizar Tablas ajustada a móvil sin scroll horizontal */
 .filtros-tabla {
   display: grid;
