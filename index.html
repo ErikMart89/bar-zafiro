@@ -122,7 +122,6 @@
               <th>ID</th>
               <th>Total</th>
               <th>Descripción</th>
-              <th>Fecha</th>
             </tr>
           </thead>
           <tbody id="cuerpoTabla"></tbody>
@@ -244,21 +243,20 @@
           const tr = document.createElement('tr');
 
           const tdId = document.createElement('td');
-          tdId.textContent = item.id;
+          tdId.className = 'col-id';
+          tdId.textContent = String(item.id);
 
           const tdTotal = document.createElement('td');
+          tdTotal.className = 'col-total';
           tdTotal.textContent = numTotal.toFixed(2).replace('.', ',') + ' €';
 
           const tdDesc = document.createElement('td');
+          tdDesc.className = 'col-desc';
           tdDesc.textContent = item.descripcion;
-
-          const tdFecha = document.createElement('td');
-          tdFecha.textContent = item.fecha;
 
           tr.appendChild(tdId);
           tr.appendChild(tdTotal);
           tr.appendChild(tdDesc);
-          tr.appendChild(tdFecha);
           cuerpoTabla.appendChild(tr);
         });
 
